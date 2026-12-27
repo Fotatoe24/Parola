@@ -10,9 +10,8 @@ export default function LoginPage() {
   return (
     <main className="login">
       <form action={action} className="card stack">
-        <div className="brand">
-          <Logo size={24} />
-          <span>Parola</span>
+        <div className="brand" style={{ justifyContent: "center", marginBottom: 8 }}>
+          <Logo height={48} />
         </div>
         <div>
           <label htmlFor="email">Email</label>

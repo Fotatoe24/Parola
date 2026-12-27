@@ -12,9 +12,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <>
       <header className="topbar">
         <div className="topbar-inner">
-          <Link href="/" className="brand">
-            <Logo />
-            <span>Parola</span>
+          <Link href="/" className="brand" aria-label="Parola overview">
+            <Logo height={30} />
           </Link>
           <Nav />
           <form action={signOut}>

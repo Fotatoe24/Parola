@@ -1,10 +1,19 @@
-export function Logo({ size = 20 }: { size?: number }) {
+// Parola wordmark (public/parola-logo*.svg, cropped from assets/brand/).
+// The dark version has light lettering; the browser picks it in dark mode.
+const RATIO = 1375 / 480;
+
+export function Logo({ height = 28 }: { height?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <path d="M13 12h6l1.5 14h-9z" fill="currentColor" />
-      <rect x="12.5" y="7" width="7" height="4" rx="1" fill="currentColor" />
-      <path d="M20.5 8.2 29 5.5v7l-8.5-2.3z" fill="currentColor" opacity=".35" />
-      <path d="M11.5 8.2 3 5.5v7l8.5-2.3z" fill="currentColor" opacity=".35" />
-    </svg>
+    <picture>
+      <source srcSet="/parola-logo-dark.svg" media="(prefers-color-scheme: dark)" />
+      {/* eslint-disable-next-line @next/next/no-img-element -- static SVG, no optimisation needed */}
+      <img
+        src="/parola-logo.svg"
+        alt="Parola"
+        width={Math.round(height * RATIO)}
+        height={height}
+        style={{ display: "block" }}
+      />
+    </picture>
   );
 }

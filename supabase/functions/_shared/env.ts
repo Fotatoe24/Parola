@@ -41,6 +41,7 @@ export async function sendAlert(text: string): Promise<boolean> {
       body: JSON.stringify({
         content: text,
         username: "Parola",
+        avatar_url: "https://parola-rho.vercel.app/parola-icon-512.png",
         allowed_mentions: { parse: [] }, // app names must never ping anyone
       }),
       signal: AbortSignal.timeout(10_000),
