@@ -1,0 +1,73 @@
+# Parola
+
+Uptime monitor for my web apps. See `spec.md` for the full spec.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `supabase/migrations/` | Tables, RLS, cron jobs |
+| `supabase/functions/run-checks` | Checker: runs every 5 min, opens/resolves incidents, sends alerts |
+| `supabase/functions/daily-summary` | 8:00 AM Manila "still running" message |
+| `supabase/functions/_shared` | Rules, alert text, Telegram, auth |
+| `dashboard/` | Next.js dashboard (login, overview, app detail, settings) |
+| `health-endpoint/route.ts` | `/api/health` route to copy into each monitored app |
+| `tests/` | Unit tests for the rules and alert text: `node --test tests/rules.test.ts` |
+
+## Setup (Milestone 1 and 2)
+
+1. Create a **new** Supabase project for Parola (not a monitored app's project).
+2. Link and push the schema:
+   ```sh
+   npx supabase login
+   npx supabase link --project-ref <ref>
+   npx supabase db push
+   ```
+3. Function secrets (`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are provided automatically):
+   ```sh
+   npx supabase secrets set CRON_SECRET=<long random string> TELEGRAM_BOT_TOKEN=<token> TELEGRAM_CHAT_ID=<id>
+   ```
+4. Deploy the functions (JWT checks are off; they use the `x-cron-secret` header):
+   ```sh
+   npx supabase functions deploy run-checks
+   npx supabase functions deploy daily-summary
+   ```
+5. In the SQL editor, give the cron jobs their copy of the secrets via Vault:
+   ```sql
+   select vault.create_secret('https://<ref>.supabase.co', 'project_url');
+   select vault.create_secret('<same CRON_SECRET>', 'cron_secret');
+   ```
+6. Add `/api/health` to Integrio (`health-endpoint/route.ts`), deploy, then register it:
+   ```sql
+   insert into apps (name, url) values ('Integrio PMS', 'https://<integrio-domain>');
+   ```
+7. In Auth settings, turn off public sign-ups. Create your user, then:
+   ```sql
+   insert into private.owner (user_id) values ('<your auth user id>');
+   ```
+
+## Dashboard (Milestone 3)
+
+Next.js 16 app in `dashboard/`. It only talks to Supabase from the server, using the
+publishable key, so every query runs as the signed-in user under RLS. The secret key is
+never used here.
+
+1. `npx supabase db push` to add `20261227000200_dashboard.sql` (uptime and chart SQL).
+2. Copy `dashboard/.env.example` to `dashboard/.env.local` and fill in the URL and publishable key.
+3. Local: `cd dashboard && npm install && npm run dev`, then sign in at http://localhost:3000.
+4. Vercel: import the repo, set **Root Directory** to `dashboard`, add the same two env vars.
+5. In Supabase Auth > URL Configuration, set the Site URL to the Vercel URL.
+
+Pages: `/` overview, `/apps/[id]` detail (24h / 7d / 30d), `/settings` add/edit/pause/delete.
+Status tests: `cd dashboard && npm test`.
+
+## Telegram
+
+Create a bot with @BotFather to get the token. Send the bot a message, then open
+`https://api.telegram.org/bot<token>/getUpdates` and copy `message.chat.id`.
+
+## Manual run
+
+```sh
+curl -X POST https://<ref>.supabase.co/functions/v1/run-checks -H "x-cron-secret: <secret>"
+```

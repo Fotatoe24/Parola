@@ -1,0 +1,6 @@
+# Edge Functions authenticate with the x-cron-secret header instead of a JWT.
+[functions.run-checks]
+verify_jwt = false
+
+[functions.daily-summary]
+verify_jwt = false
