@@ -1,5 +1,5 @@
 // Spec section 5: one run of the checker.
-import { adminClient, hasValidSecret, json, sendTelegram } from "../_shared/env.ts";
+import { adminClient, hasValidSecret, json, sendAlert } from "../_shared/env.ts";
 import {
   type CheckResult,
   classifyError,
@@ -115,7 +115,7 @@ async function sendPendingAlerts(db: ReturnType<typeof adminClient>) {
         .limit(1)
         .maybeSingle();
       const text = downMessage(appName, first?.error ?? null, first?.status_code ?? null, inc.started_at);
-      if (await sendTelegram(text)) {
+      if (await sendAlert(text)) {
         await db.from("incidents").update({ down_alert_sent_at: new Date().toISOString() }).eq("id", inc.id);
         downSent = true;
         sent++;
@@ -126,7 +126,7 @@ async function sendPendingAlerts(db: ReturnType<typeof adminClient>) {
 
     // Never send a recovery before its down alert
     if (downSent && inc.resolved_at && !inc.recovery_alert_sent_at) {
-      if (await sendTelegram(recoveredMessage(appName, inc.started_at, inc.resolved_at))) {
+      if (await sendAlert(recoveredMessage(appName, inc.started_at, inc.resolved_at))) {
         await db.from("incidents").update({ recovery_alert_sent_at: new Date().toISOString() }).eq("id", inc.id);
         sent++;
       } else {

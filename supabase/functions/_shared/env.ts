@@ -26,20 +26,27 @@ export function hasValidSecret(req: Request): boolean {
   return diff === 0;
 }
 
-/** Returns true only when Telegram accepted the message. */
-export async function sendTelegram(text: string): Promise<boolean> {
+/**
+ * Posts to the Discord channel webhook. Returns true only when Discord accepted
+ * the message (`wait=true` makes it reply 200 with the created message), so a
+ * rate limit (429) or outage leaves the alert unsent for the next run to retry.
+ */
+export async function sendAlert(text: string): Promise<boolean> {
   try {
-    const res = await fetch(
-      `https://api.telegram.org/bot${required("TELEGRAM_BOT_TOKEN")}/sendMessage`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chat_id: required("TELEGRAM_CHAT_ID"), text }),
-        signal: AbortSignal.timeout(10_000),
-      },
-    );
-    const body = await res.json().catch(() => null);
-    return res.ok && body?.ok === true;
+    const url = new URL(required("DISCORD_WEBHOOK_URL"));
+    url.searchParams.set("wait", "true");
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        content: text,
+        username: "Parola",
+        allowed_mentions: { parse: [] }, // app names must never ping anyone
+      }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    await res.body?.cancel().catch(() => {});
+    return res.ok;
   } catch {
     return false;
   }

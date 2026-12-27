@@ -39,7 +39,7 @@ Edge Function: run-checks ----> GET /api/health on each app
         |
         +----> Postgres: apps, checks, incidents
         |
-        +----> Telegram bot
+        +----> Discord webhook
 
 Next.js dashboard ----> Postgres (signed-in owner only)
 ```
@@ -50,7 +50,7 @@ Next.js dashboard ----> Postgres (signed-in owner only)
 | Checker | Supabase Edge Function (TypeScript) | Keeps working if Vercel is down |
 | Database | Supabase Postgres, in its own project | Not affected by a problem in a monitored app's project |
 | Dashboard | Next.js on Vercel | Familiar stack; alerts do not depend on it |
-| Alerts | Telegram bot | Reaches my phone |
+| Alerts | Discord webhook | Reaches my phone |
 
 **Known limit:** an outage of Supabase itself can stop the monitor. The daily summary (section 7) helps reveal this: if it does not arrive, the monitor needs attention.
 
@@ -165,7 +165,7 @@ create policy "owner reads incidents" on incidents
 | Daily summary, 8:00 AM | `Parola is running. 2 of 2 apps up.` |
 
 - Times are shown in Asia/Manila and stored in UTC.
-- An alert is marked as sent only after Telegram accepts it. Unsent alerts are retried on the next run.
+- An alert is marked as sent only after Discord accepts it. Unsent alerts are retried on the next run.
 
 ## 8. Dashboard
 
@@ -202,15 +202,14 @@ Uptime = successful checks / total checks in the period. Calculate it in SQL. Sh
 - Dashboard requires login. Public sign-ups are disabled.
 - Row Level Security is on for every table.
 - The Supabase secret key is used only in Edge Functions, never in the browser.
-- The Telegram token, chat ID and cron secret are stored as Supabase secrets.
+- The Discord webhook URL and cron secret are stored as Supabase secrets.
 - The cron job reads its copy of the cron secret from Supabase Vault, not from plain SQL.
 - `.env` files are never committed.
 
 | Secret | Used by |
 |---|---|
 | `CRON_SECRET` | Cron job, Edge Functions |
-| `TELEGRAM_BOT_TOKEN` | Edge Functions |
-| `TELEGRAM_CHAT_ID` | Edge Functions |
+| `DISCORD_WEBHOOK_URL` | Edge Functions |
 
 ## 10. Build plan
 
@@ -225,7 +224,7 @@ Uptime = successful checks / total checks in the period. Calculate it in SQL. Sh
 ### Milestone 2: Alerts
 
 - [ ] Add incident rules
-- [ ] Add Telegram alerts and retries
+- [ ] Add Discord alerts and retries
 - [ ] Add the daily summary
 
 **Done when:** all alert tests in section 11 pass.
@@ -258,7 +257,7 @@ Use a test endpoint that can be switched between healthy and failing.
 | Respond after 15 seconds | Recorded as `timeout` |
 | Redirect to a login page | Recorded as a failure |
 | One app times out | Other apps are still checked and saved |
-| Telegram call fails once | Alert is sent on the next run |
+| Discord call fails once | Alert is sent on the next run |
 | Call the checker without the secret | Rejected, no checks run |
 | Read tables while signed out | No rows returned |
 | Stop the cron job for 15 minutes | Dashboard shows Unknown |
@@ -266,7 +265,7 @@ Use a test endpoint that can be switched between healthy and failing.
 ## 12. Open questions
 
 1. Where is DormVision hosted, and what is its production URL?
-2. Is Telegram the right channel, or is Discord better?
+2. ~~Is Telegram the right channel, or is Discord better?~~ Discord (webhook).
 
 ## 13. Later ideas
 

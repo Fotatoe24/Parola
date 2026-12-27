@@ -4,3 +4,8 @@ verify_jwt = false
 
 [functions.daily-summary]
 verify_jwt = false
+
+# Dashboard sign-in: owner only, no public sign-ups (spec section 9)
+[auth]
+site_url = "https://parola-rho.vercel.app"
+enable_signup = false

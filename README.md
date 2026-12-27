@@ -9,7 +9,7 @@ Uptime monitor for my web apps. See `spec.md` for the full spec.
 | `supabase/migrations/` | Tables, RLS, cron jobs |
 | `supabase/functions/run-checks` | Checker: runs every 5 min, opens/resolves incidents, sends alerts |
 | `supabase/functions/daily-summary` | 8:00 AM Manila "still running" message |
-| `supabase/functions/_shared` | Rules, alert text, Telegram, auth |
+| `supabase/functions/_shared` | Rules, alert text, Discord, auth |
 | `dashboard/` | Next.js dashboard (login, overview, app detail, settings) |
 | `health-endpoint/route.ts` | `/api/health` route to copy into each monitored app |
 | `tests/` | Unit tests for the rules and alert text: `node --test tests/rules.test.ts` |
@@ -25,7 +25,7 @@ Uptime monitor for my web apps. See `spec.md` for the full spec.
    ```
 3. Function secrets (`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are provided automatically):
    ```sh
-   npx supabase secrets set CRON_SECRET=<long random string> TELEGRAM_BOT_TOKEN=<token> TELEGRAM_CHAT_ID=<id>
+   npx supabase secrets set CRON_SECRET=<long random string> DISCORD_WEBHOOK_URL=<webhook url>
    ```
 4. Deploy the functions (JWT checks are off; they use the `x-cron-secret` header):
    ```sh
@@ -61,10 +61,11 @@ never used here.
 Pages: `/` overview, `/apps/[id]` detail (24h / 7d / 30d), `/settings` add/edit/pause/delete.
 Status tests: `cd dashboard && npm test`.
 
-## Telegram
+## Discord
 
-Create a bot with @BotFather to get the token. Send the bot a message, then open
-`https://api.telegram.org/bot<token>/getUpdates` and copy `message.chat.id`.
+Alerts post through a channel webhook, so there is no bot to host. In Discord, open the
+channel's **Edit Channel > Integrations > Webhooks > New Webhook**, then **Copy Webhook URL**.
+Treat the URL like a password: anyone who has it can post to the channel.
 
 ## Manual run
 
