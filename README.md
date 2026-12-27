@@ -67,6 +67,25 @@ Alerts post through a channel webhook, so there is no bot to host. In Discord, o
 channel's **Edit Channel > Integrations > Webhooks > New Webhook**, then **Copy Webhook URL**.
 Treat the URL like a password: anyone who has it can post to the channel.
 
+### `/status` command
+
+Typing `/status` in the server runs a real check of every app now and replies with the
+result. It uses a Discord application whose interactions go to the
+`discord-interactions` Edge Function, so there is no always-on bot to host.
+
+1. https://discord.com/developers/applications > **New Application** ("Parola").
+2. **Installation**: set Install Link to **None**. **Bot**: turn **Public Bot** off, so only you can add it.
+3. **General Information**: copy the **Public Key**, then:
+   `npx supabase secrets set DISCORD_PUBLIC_KEY=<public key>`
+4. Still on General Information, set **Interactions Endpoint URL** to
+   `https://<ref>.supabase.co/functions/v1/discord-interactions` and save. Discord tests it first.
+5. **Bot** > **Reset Token**, copy it, and register the command (the token is only needed here):
+   `DISCORD_APPLICATION_ID=<app id> DISCORD_BOT_TOKEN=<token> node scripts/register-discord-commands.mjs`
+6. Add it to your server: open
+   `https://discord.com/oauth2/authorize?client_id=<app id>&scope=applications.commands`
+
+Only server admins can use `/status` by default (Server Settings > Integrations changes that).
+
 ## Manual run
 
 ```sh
